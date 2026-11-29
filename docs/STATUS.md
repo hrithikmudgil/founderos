@@ -4,7 +4,13 @@ Last updated: 2026-11-29
 
 ## Now
 
-Stage 0 is in the repository: product brief, plan, backlog, ADRs, CI, infrastructure Compose file, cloud setup script, workflow guide. Next: finish the setup checklist below, then start **A-01** (shared .NET library). See [plan.md](plan.md) and [workflow.md](workflow.md).
+**A-01 (shared .NET library) is in review** on branch `feat/a-01-shared-library`: `services/_shared/Founderos.Common` with problem+json, correlation id, JSON logging, `/healthz` `/readyz` `/metrics`, JWT validation and token issuing, event envelope, EF Core transactional outbox with a confirming RabbitMQ publisher, and an idempotent RabbitMQ consumer with a dead-letter queue. Usage: [services/_shared/README.md](../services/_shared/README.md). Next, once A-01 is merged: A-02, A-03, A-04, A-08 and A-05, A-06, A-07 in parallel ([plan.md](plan.md)).
+
+Notes for the next sessions:
+
+- Producers call `modelBuilder.AddOutbox()`, consumers `modelBuilder.AddInbox()`, then create their own migration; the tables live in each service's database.
+- Experiment toggles are read with `configuration.GetMode(...)`, which also puts the active mode on `/metrics` (`founderos_mode`).
+- Broker integration tests run only when `FOUNDEROS_TEST_RABBITMQ_URL` is set, so CI runs the unit tests only.
 
 ## Dates
 
@@ -37,6 +43,7 @@ Answered: cloud sessions can reach NuGet, the Go module proxy, Docker Hub and Ub
 - [x] Stage 0 skeleton, plan, backlog, ADRs
 - [x] Cloud environment setup script tested on Ubuntu 24.04 (.NET SDK 10.0.115 installs in about 16 s and compiles C#)
 - [x] Product brief and reference copy of the synopsis, so that every session starts with the full story
+- [ ] A-01 shared .NET library (pull request open; tick when merged)
 
 ## Decisions
 
