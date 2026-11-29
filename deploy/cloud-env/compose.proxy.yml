@@ -1,0 +1,28 @@
+# Claude Code cloud sessions only (see docker-proxy.sh). Builds on the host network so the build
+# containers reach the session proxy on 127.0.0.1, and passes HTTPS_PROXY as a build argument
+# (Docker does not keep it in the image). Run deploy/cloud-env/docker-proxy.sh first.
+#   docker compose -f docker-compose.yml -f deploy/cloud-env/compose.proxy.yml --profile apps up -d --build
+
+x-proxy-build: &proxy-build
+  network: host
+  args:
+    HTTPS_PROXY: ${HTTPS_PROXY:-}
+    https_proxy: ${HTTPS_PROXY:-}
+    NO_PROXY: localhost,127.0.0.1
+    no_proxy: localhost,127.0.0.1
+
+services:
+  identity-profile:
+    build: *proxy-build
+  product-feedback:
+    build: *proxy-build
+  ai-advisor:
+    build: *proxy-build
+  notification:
+    build: *proxy-build
+  matching-network:
+    build: *proxy-build
+  gateway:
+    build: *proxy-build
+  web:
+    build: *proxy-build
