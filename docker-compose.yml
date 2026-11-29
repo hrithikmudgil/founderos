@@ -1,6 +1,32 @@
-# Infrastructure for local development. Service containers are added under the `apps`
-# profile by backlog item A-09, and Prometheus/Grafana under `observability` by C-04.
+# Local development and experiments.
+#   docker compose up -d                          infrastructure only (PostgreSQL, Redis, RabbitMQ, Mailpit)
+#   docker compose --profile apps up -d --build   plus the six services and the web app (A-09)
+# Prometheus/Grafana come under the `observability` profile (C-04).
+#
+# The apps read only the shared values from .env (JWT, RabbitMQ user, gateway limits, AI settings).
+# Addresses of other containers are set here, because the localhost URLs in .env are for `dotnet run`
+# on the host. Add an experiment toggle to a service when that service starts reading it (C-01 to C-03).
+# Cloud sessions: see deploy/README.md ("Cloud sessions").
 name: founderos
+
+x-jwt-env: &jwt-env
+  JWT_ISSUER: ${JWT_ISSUER:-founderos}
+  JWT_AUDIENCE: ${JWT_AUDIENCE:-founderos-web}
+  JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-dev-only-change-me-0123456789abcdef0123456789abcdef}
+
+x-service-env: &service-env
+  <<: *jwt-env
+  RABBITMQ_URL: amqp://${RABBITMQ_USER:-founderos}:${RABBITMQ_PASSWORD:-founderos_dev}@rabbitmq:5672/
+
+x-app: &app
+  profiles: ["apps"]
+  restart: unless-stopped
+
+x-needs-infra: &needs-infra
+  postgres:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_healthy
 
 services:
   postgres:
@@ -42,7 +68,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      # `ping` passes before the AMQP listener accepts connections; this waits for port 5672 as well.
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -54,6 +81,133 @@ services:
     ports:
       - "1025:1025"   # SMTP
       - "8025:8025"   # web UI
+
+  # --- apps profile (A-09). Each image has a HEALTHCHECK on /readyz (database and broker); the gateway
+  # starts once every service is healthy. Ports are published for debugging; clients use the gateway.
+
+  identity-profile:
+    <<: *app
+    build:
+      context: ./services
+      dockerfile: identity-profile/Dockerfile
+    image: founderos/identity-profile:dev
+    environment:
+      <<: *service-env
+      DB_CONNECTION: Host=postgres;Port=5432;Database=identity_db;Username=svc_identity;Password=svc_identity_dev
+    ports:
+      - "8081:8081"
+    depends_on: *needs-infra
+
+  product-feedback:
+    <<: *app
+    build:
+      context: ./services
+      dockerfile: product-feedback/Dockerfile
+    image: founderos/product-feedback:dev
+    environment:
+      <<: *service-env
+      DB_CONNECTION: Host=postgres;Port=5432;Database=product_db;Username=svc_product;Password=svc_product_dev
+    ports:
+      - "8082:8082"
+    depends_on: *needs-infra
+
+  ai-advisor:
+    <<: *app
+    build:
+      context: ./services
+      dockerfile: ai-advisor/Dockerfile
+    image: founderos/ai-advisor:dev
+    environment:
+      <<: *service-env
+      DB_CONNECTION: Host=postgres;Port=5432;Database=ai_db;Username=svc_ai;Password=svc_ai_dev
+      REDIS_URL: redis://redis:6379
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      AI_PROVIDER_CHAIN: ${AI_PROVIDER_CHAIN:-gemini,rules}
+      AI_PIPELINE_MODE: ${AI_PIPELINE_MODE:-full}
+      AI_MOCK_LATENCY_MS: ${AI_MOCK_LATENCY_MS:-0}
+      AI_MOCK_ERROR_RATE: ${AI_MOCK_ERROR_RATE:-0}
+    ports:
+      - "8083:8083"
+    depends_on:
+      <<: *needs-infra
+      redis:
+        condition: service_healthy
+
+  notification:
+    <<: *app
+    build:
+      context: ./services
+      dockerfile: notification/Dockerfile
+    image: founderos/notification:dev
+    environment:
+      <<: *service-env
+      DB_CONNECTION: Host=postgres;Port=5432;Database=notification_db;Username=svc_notification;Password=svc_notification_dev
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    ports:
+      - "8084:8084"
+    depends_on:
+      <<: *needs-infra
+      mailpit:
+        condition: service_started
+
+  matching-network:
+    <<: *app
+    build:
+      context: ./services/matching-network
+    image: founderos/matching-network:dev
+    environment:
+      <<: *service-env
+      DB_CONNECTION: Host=postgres;Port=5432;Database=matching_db;Username=svc_matching;Password=svc_matching_dev
+      HTTP_PORT: "8085"
+    ports:
+      - "8085:8085"
+    depends_on: *needs-infra
+
+  gateway:
+    <<: *app
+    build:
+      context: ./services
+      dockerfile: gateway/Dockerfile
+    image: founderos/gateway:dev
+    environment:
+      <<: *jwt-env
+      IDENTITY_URL: http://identity-profile:8081
+      PRODUCT_URL: http://product-feedback:8082
+      AI_URL: http://ai-advisor:8083
+      NOTIFICATION_URL: http://notification:8084
+      MATCHING_URL: http://matching-network:8085
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-10}
+      RATE_LIMIT_API_PER_MINUTE: ${RATE_LIMIT_API_PER_MINUTE:-600}
+    ports:
+      - "8080:8080"
+    depends_on:
+      identity-profile:
+        condition: service_healthy
+      product-feedback:
+        condition: service_healthy
+      ai-advisor:
+        condition: service_healthy
+      notification:
+        condition: service_healthy
+      matching-network:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    build:
+      context: ./web
+      args:
+        # Compiled into the bundle and called by the browser, so it is the published gateway address.
+        VITE_API_BASE_URL: ${WEB_API_BASE_URL:-http://localhost:8080}
+    image: founderos/web:dev
+    ports:
+      - "5173:5173"
+    depends_on:
+      gateway:
+        condition: service_healthy
 
 volumes:
   pgdata:

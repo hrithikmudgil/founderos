@@ -42,7 +42,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate the Compose file
-        run: docker compose --env-file .env.example config --quiet
+        run: |
+          docker compose --env-file .env.example config --quiet
+          docker compose --env-file .env.example --profile apps config --quiet
+
+  # A-09: build every image (six services and the web app), start the `apps` profile, and run the
+  # smoke test through the gateway (register, log in, add product, notification, matching, AI, web).
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the dev defaults
+        run: cp .env.example .env
+      - name: Build the images
+        run: docker compose --profile apps build
+      - name: Start the stack
+        run: docker compose --profile apps up -d
+      - name: Smoke test through the gateway
+        run: ./deploy/compose-smoke.sh
+      - name: Container status and logs
+        if: failure()
+        run: |
+          docker compose --profile apps ps -a
+          docker compose --profile apps logs --no-color --tail 200
+      - name: Stop the stack
+        if: always()
+        run: docker compose --profile apps down -v
 
   dotnet:
     needs: detect
@@ -124,7 +150,7 @@ jobs:
   # Single required check for branch protection: fails if any job failed or was cancelled.
   ci-ok:
     if: always()
-    needs: [detect, compose-config, dotnet, go, web]
+    needs: [detect, compose-config, images, dotnet, go, web]
     runs-on: ubuntu-latest
     steps:
       - name: Check job results

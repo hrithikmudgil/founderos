@@ -1,0 +1,8 @@
+# Build context for the .NET images is services/. Keep it small and free of local build output.
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+matching-network/
+**/tests/
+**/README.md

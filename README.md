@@ -42,7 +42,22 @@ docker compose ps        # postgres, redis and rabbitmq should show "healthy"
 
 The databases are created on first start only. To start from scratch: `docker compose down -v`.
 
-Service containers and the web app arrive with backlog item A-09 (`docker compose --profile apps up -d --build`).
+## Quick start (whole stack)
+
+```bash
+cp .env.example .env
+docker compose --profile apps up -d --build   # first build takes a few minutes
+docker compose --profile apps ps              # every service should show "healthy"
+deploy/compose-smoke.sh                       # optional: register, log in, add product ... through the gateway
+```
+
+| What | Where |
+|---|---|
+| Web app | http://localhost:5173 |
+| API gateway (the only public API) | http://localhost:8080 |
+| Services (debugging only) | identity-profile 8081, product-feedback 8082, ai-advisor 8083, notification 8084, matching-network 8085 |
+
+Stop with `docker compose --profile apps down` (add `-v` to delete the data). In a Claude Code cloud session, run `deploy/cloud-env/docker-proxy.sh` first and add `-f docker-compose.yml -f deploy/cloud-env/compose.proxy.yml` (see [deploy/README.md](deploy/README.md)).
 
 ## Repository layout
 
