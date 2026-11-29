@@ -4,14 +4,18 @@ Last updated: 2026-11-29
 
 ## Now
 
-**A-01 (shared .NET library), A-02 (Identity & Profile) and A-03 (API Gateway) are merged.** A-04 to A-08 run in parallel ([plan.md](plan.md)). Shared library usage: [services/_shared/README.md](../services/_shared/README.md); gateway: [services/gateway/README.md](../services/gateway/README.md).
+**A-01 (shared .NET library), A-02 (Identity & Profile), A-03 (API Gateway) and A-04 (Product & Feedback core) are merged.** A-05 to A-08 run in parallel ([plan.md](plan.md)). Shared library usage: [services/_shared/README.md](../services/_shared/README.md); gateway: [services/gateway/README.md](../services/gateway/README.md).
 
 **A-02 (Identity & Profile)** (merged): register, login, refresh with rotation and reuse detection, `GET /me`, `GET`/`PUT /profile` for founders, investors and mentors, a tenant per account, profile completeness, EF Core migration, and `identity.user-registered.v1` / `identity.profile-updated.v1` through the outbox. Details: [services/identity-profile/README.md](../services/identity-profile/README.md).
 
-**A-04 (Product & Feedback core) is in review** on branch `feat/a-04-product-core`: tenant-scoped product CRUD under `/api/products` (founders create; other tenants get 404), `Idempotency-Key` on `POST /api/products`, the dropdown lists under `/api/lookups`, EF Core migration, and `product.created.v1` through the outbox. Details: [services/product-feedback/README.md](../services/product-feedback/README.md).
+**A-04 (Product & Feedback core)** (merged): tenant-scoped product CRUD under `/api/products` (founders create; other tenants get 404), `Idempotency-Key` on `POST /api/products`, the dropdown lists under `/api/lookups`, EF Core migration, and `product.created.v1` through the outbox. Details: [services/product-feedback/README.md](../services/product-feedback/README.md).
+
+**A-08 (Web shell) is in review** on branch `feat/a-08-web-shell`: Vue 3 + Vite + TypeScript + Pinia + Vue Router + Tailwind 4. Landing, register, login, profile (founder and investor sections, completeness), add product with lookup dropdowns, my products, notifications with an unread badge. API client with in-memory tokens, one shared in-flight refresh, problem+json field errors and `Idempotency-Key` on product create. 25 vitest tests. Details: [web/README.md](../web/README.md).
 
 Notes for the next sessions:
 
+- **A-05: the web app's expected notification shape** is in [web/README.md](../web/README.md#contracts): `GET /api/notifications` returns a list (or `{ items }`) of `{ id, type, title, body, createdAt, readAt }`, and `PATCH /api/notifications/{id}/read` returns 204. The client tolerates close variants; if you pick something else, adjust `web/src/api/index.ts` and `web/src/api/normalise.ts` in the same PR. The web app uses the A-04 product and lookup API as documented.
+- The web app keeps tokens in memory only, so a page reload logs the user out (by design, web/README.md).
 - **The gateway forwards paths unchanged.** Services map the full public path, for example `POST /api/identity/login`, `GET /api/notifications` (A-02, A-04 to A-07).
 - Only `/api/identity/register`, `/login`, `/refresh` are anonymous. Everything else needs a token, including `/api/lookups/**`.
 - New gateway variables: `IDENTITY_URL`, `PRODUCT_URL`, `AI_URL`, `NOTIFICATION_URL`, `MATCHING_URL` (required), `CORS_ORIGINS`, `RATE_LIMIT_AUTH_PER_MINUTE`, `RATE_LIMIT_API_PER_MINUTE` (optional). Load tests (D-01) must raise `RATE_LIMIT_API_PER_MINUTE` or spread requests over many users.
@@ -60,7 +64,8 @@ Answered: cloud sessions can reach NuGet, the Go module proxy, Docker Hub and Ub
 - [x] A-01 shared .NET library
 - [x] A-03 API Gateway
 - [x] A-02 Identity & Profile
-- [ ] A-04 Product & Feedback core (pull request open; tick when merged)
+- [x] A-04 Product & Feedback core
+- [ ] A-08 Web shell (pull request open; tick when merged)
 
 ## Decisions
 
