@@ -4,7 +4,7 @@
 - Envelope: [envelope.schema.json](envelope.schema.json). Example: [examples/identity.user-registered.v1.json](examples/identity.user-registered.v1.json).
 - Producers write events through a **transactional outbox**. Consumers are **idempotent** and de-duplicate by `id`. Delivery is at-least-once.
 - Naming: `<producer>.<event-name>.v<major>`. A breaking change creates a new major version; the old one is supported until all consumers move.
-- Every event gets a JSON Schema for `data` in [schemas/](schemas/) (`<type>.schema.json`) and an example in [examples/](examples/) (`<type>.json`). Done so far: the two `identity.*` events (A-02) and `product.created.v1` (A-04). The rest follow with their backlog items; B-08 adds CI validation of every example.
+- Every event gets a JSON Schema for `data` in [schemas/](schemas/) (`<type>.schema.json`) and an example in [examples/](examples/) (`<type>.json`). Done so far: the two `identity.*` events (A-02) and `product.created.v1` (A-04). notification (A-05) consumes `identity.user-registered.v1` as committed. The rest follow with their backlog items; B-08 adds CI validation of every example.
 - Nulls inside `data` are omitted on the wire, so an absent optional field means null.
 
 ## Catalogue
