@@ -2,16 +2,24 @@
 import { onMounted, ref } from 'vue'
 import ErrorBanner from '@/components/ErrorBanner.vue'
 import { productApi } from '@/api'
-import type { Product } from '@/api/types'
+import type { LookupItem, Lookups, Product } from '@/api/types'
 import { useFormErrors } from '@/lib/useFormErrors'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const errors = useFormErrors()
 const products = ref<Product[]>([])
+const lookups = ref<Lookups | null>(null)
 const loading = ref(true)
 
+/** Show lookup labels instead of codes; fall back to the code if lookups failed. */
+const label = (list: LookupItem[] | undefined, code: string) => list?.find((x) => x.code === code)?.label ?? code
+
 onMounted(async () => {
+  productApi
+    .lookups()
+    .then((l) => (lookups.value = l))
+    .catch(() => {})
   try {
     products.value = await productApi.list()
   } catch (err) {
@@ -34,9 +42,12 @@ onMounted(async () => {
     <ul class="space-y-3">
       <li v-for="p in products" :key="p.id" class="card">
         <h2 class="font-medium">{{ p.name }}</h2>
-        <p class="text-sm text-slate-600">{{ p.description }}</p>
+        <p v-if="p.description" class="text-sm text-slate-600">{{ p.description }}</p>
         <p class="mt-2 text-xs text-slate-500">
-          {{ p.category }} · {{ p.targetMarket }}<template v-if="p.goals?.length"> · {{ p.goals.join(', ') }}</template>
+          {{ label(lookups?.categories, p.category) }} · {{ label(lookups?.targetMarkets, p.targetMarket)
+          }}<template v-if="p.goals?.length">
+            · {{ p.goals.map((g) => label(lookups?.businessGoals, g)).join(', ') }}</template
+          >
         </p>
       </li>
     </ul>

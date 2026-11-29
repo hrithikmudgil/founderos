@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import ErrorBanner from '@/components/ErrorBanner.vue'
 import { newIdempotencyKey } from '@/api/client'
 import { productApi } from '@/api'
+import { ApiError } from '@/api/problem'
 import type { Lookups } from '@/api/types'
 import { useFormErrors } from '@/lib/useFormErrors'
 
@@ -42,6 +43,9 @@ async function submit() {
     await router.push({ name: 'products' })
   } catch (err) {
     errors.capture(err)
+    // A 4xx created nothing, so the corrected form gets a new key (product-feedback answers 422
+    // to a reused key with a different body). Network errors and 5xx keep the key for a safe retry.
+    if (err instanceof ApiError && err.status >= 400 && err.status < 500) idempotencyKey = newIdempotencyKey()
   } finally {
     busy.value = false
   }
