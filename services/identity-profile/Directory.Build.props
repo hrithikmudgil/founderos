@@ -1,0 +1,4 @@
+<Project>
+  <!-- Same compiler settings as the shared library (net10.0, nullable, warnings as errors). -->
+  <Import Project="..\_shared\Directory.Build.props" />
+</Project>

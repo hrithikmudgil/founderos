@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://founderos.local/contracts/events/schemas/identity.profile-updated.v1.schema.json",
+  "title": "identity.profile-updated.v1 data",
+  "description": "A user replaced their profile. Producer: identity-profile. This is the public, cross-tenant projection used for discovery (ADR-0001); it never contains the e-mail address. The full current profile is sent every time (not a diff). Fields of the other role are empty arrays or absent. Absent means null (nulls are omitted). Consumers compare text values case-insensitively.",
+  "type": "object",
+  "required": ["userId", "role", "displayName", "offers", "asks", "sectors", "stages", "geographies", "completeness", "updatedAt"],
+  "additionalProperties": false,
+  "$defs": {
+    "stage": { "enum": ["idea", "mvp", "pre-seed", "seed", "series-a", "series-b", "growth"] },
+    "tags": { "type": "array", "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 60 } }
+  },
+  "properties": {
+    "userId": { "type": "string", "description": "User id (UUID)" },
+    "role": { "enum": ["Founder", "Investor", "Mentor"] },
+    "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "city": { "type": "string", "maxLength": 80 },
+    "bio": { "type": "string", "maxLength": 2000 },
+    "startupName": { "type": "string", "maxLength": 120, "description": "Founder only" },
+    "sector": { "type": "string", "maxLength": 60, "description": "Founder only" },
+    "stage": { "$ref": "#/$defs/stage", "description": "Founder only" },
+    "teamSize": { "type": "integer", "minimum": 1, "description": "Founder only" },
+    "offers": { "$ref": "#/$defs/tags", "description": "Founder only: what the founder can offer others" },
+    "asks": { "$ref": "#/$defs/tags", "description": "Founder only: what the founder is looking for" },
+    "sectors": { "$ref": "#/$defs/tags", "description": "Investor only" },
+    "stages": { "type": "array", "maxItems": 7, "items": { "$ref": "#/$defs/stage" }, "description": "Investor only" },
+    "ticketMin": { "type": "integer", "minimum": 0, "description": "Investor only, whole currency units (INR in the demo)" },
+    "ticketMax": { "type": "integer", "minimum": 0, "description": "Investor only, greater than or equal to ticketMin" },
+    "geographies": { "$ref": "#/$defs/tags", "description": "Investor only" },
+    "completeness": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Percentage of the role's profile fields that are filled" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

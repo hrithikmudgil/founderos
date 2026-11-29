@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://founderos.local/contracts/events/schemas/identity.user-registered.v1.schema.json",
+  "title": "identity.user-registered.v1 data",
+  "description": "A new account was created. Producer: identity-profile. The envelope tenantId is the new user's tenant.",
+  "type": "object",
+  "required": ["userId", "email", "displayName", "role"],
+  "additionalProperties": false,
+  "properties": {
+    "userId": { "type": "string", "description": "User id (UUID)" },
+    "email": { "type": "string", "format": "email" },
+    "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "role": { "enum": ["Founder", "Investor", "Mentor"] }
+  }
+}
