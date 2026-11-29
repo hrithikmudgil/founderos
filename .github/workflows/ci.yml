@@ -61,6 +61,10 @@ jobs:
         run: docker compose --profile apps up -d
       - name: Smoke test through the gateway
         run: ./deploy/compose-smoke.sh
+      # A-10: load the demo data. After the smoke test's 4 auth calls the seed's 8 exceed the default
+      # RATE_LIMIT_AUTH_PER_MINUTE=10, so it waits once for Retry-After (at most a minute).
+      - name: Seed demo data through the gateway
+        run: ./deploy/seed/seed.sh
       - name: Container status and logs
         if: failure()
         run: |

@@ -7,6 +7,7 @@
 | `cloud-env/setup.sh` | Setup script for the Claude Code cloud environment; installs the .NET 10 SDK (see `docs/workflow.md`) |
 | `cloud-env/docker-proxy.sh`, `cloud-env/compose.proxy.yml` | Cloud sessions only: lets Docker builds go through the session's HTTPS proxy (below) |
 | `compose-smoke.sh` | Smoke test of the `apps` profile through the gateway; CI job `images` runs it |
+| `seed/seed.sh`, `seed/seed-v1.json` | Demo founders, investors and products through the gateway (A-10); CI job `images` runs it after the smoke test. Usage: root [README](../README.md#demo-data-seed-v1), walk-through: [docs/demo.md](../docs/demo.md) |
 
 Compose profiles (root `docker-compose.yml`):
 

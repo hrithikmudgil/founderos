@@ -49,7 +49,19 @@ cp .env.example .env
 docker compose --profile apps up -d --build   # first build takes a few minutes
 docker compose --profile apps ps              # every service should show "healthy"
 deploy/compose-smoke.sh                       # optional: register, log in, add product ... through the gateway
+deploy/seed/seed.sh                           # demo founders, investors and products (needs curl and jq)
 ```
+
+### Demo data (seed v1)
+
+`deploy/seed/seed.sh` loads 4 demo founders, 4 demo investors and 5 products **through the gateway** (data in `deploy/seed/seed-v1.json`). It registers each account, saves its profile, waits a second for `identity.profile-updated.v1` to reach matching-network, adds the founders' products and prints the investors ranked for each founder. Every account uses the password `Demo-Passw0rd!`, for example `asha.verma@demo.founderos.test` (founder) or `neha.kapoor@demo.founderos.test` (investor). Log in at http://localhost:5173 with one of them.
+
+```bash
+deploy/seed/seed.sh                                   # default gateway http://localhost:8080
+GATEWAY=http://other-host:8080 deploy/seed/seed.sh    # another gateway
+```
+
+It is safe to run again: existing accounts log in instead of registering and existing products are skipped. A re-run makes more auth calls than the default `RATE_LIMIT_AUTH_PER_MINUTE=10` allows, so it waits once for the gateway's `Retry-After` (about a minute) and says so. Other options are at the top of the script (`SEED_FILE`, `EVENT_WAIT_SECONDS`, `MATCH_RETRY_SECONDS`). The full demo walk-through is [docs/demo.md](docs/demo.md).
 
 | What | Where |
 |---|---|
