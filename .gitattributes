@@ -1,0 +1,6 @@
+# Keep line endings stable across Windows, macOS and Linux (shell scripts and YAML break with CRLF).
+* text=auto eol=lf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.zip binary

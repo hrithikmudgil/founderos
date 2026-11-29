@@ -1,0 +1,44 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+coverage/
+
+# Go
+/services/matching-network/bin/
+*.test
+*.out
+
+# Node / web
+node_modules/
+web/dist/
+web/.vite/
+npm-debug.log*
+
+# Python (seed and plotting scripts)
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Benchmarks: raw output is large; summaries go to docs/results/
+loadtest/out/
+
+# Local Claude settings (CLAUDE.md is shared and stays tracked)
+CLAUDE.local.md

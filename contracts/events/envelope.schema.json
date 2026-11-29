@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://founderos.local/contracts/events/envelope.schema.json",
+  "title": "FounderOS event envelope",
+  "description": "Every event on the founderos.events exchange uses this envelope. The routing key equals `type`.",
+  "type": "object",
+  "required": ["id", "type", "occurredAt", "producer", "correlationId", "data"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique per event. Consumers de-duplicate on this value."
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*\\.v[0-9]+$",
+      "description": "<producer>.<event-name>.v<major>, for example identity.user-registered.v1"
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "type": "string",
+      "description": "Service name, for example identity-profile"
+    },
+    "correlationId": {
+      "type": "string",
+      "description": "Copied from the X-Correlation-Id header of the request that caused the event"
+    },
+    "tenantId": {
+      "type": ["string", "null"],
+      "description": "Tenant of the data in the event; null for tenant-independent events"
+    },
+    "data": {
+      "type": "object",
+      "description": "Event-specific payload. Breaking changes require a new major version in `type`."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "3f2b8c1e-5a7d-4e0a-9b6c-1d2e3f4a5b6c",
+  "type": "identity.user-registered.v1",
+  "occurredAt": "2026-11-24T10:30:00Z",
+  "producer": "identity-profile",
+  "correlationId": "c0ffee00-1111-4222-8333-444455556666",
+  "tenantId": "t-1001",
+  "data": {
+    "userId": "u-2001",
+    "email": "founder@example.com",
+    "displayName": "Asha Verma",
+    "role": "Founder"
+  }
+}

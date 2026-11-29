@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Change here if your machine uses a different .NET SDK.
+  DOTNET_VERSION: "10.0.x"
+  GO_VERSION: "stable"
+  NODE_VERSION: "22"
+
+jobs:
+  # Decide which language jobs apply. The repository starts empty of code, so they skip until code exists.
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      dotnet: ${{ steps.d.outputs.dotnet }}
+      go: ${{ steps.d.outputs.go }}
+      web: ${{ steps.d.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: d
+        shell: bash
+        run: |
+          has() { [ -n "$(git ls-files "$@" | head -n 1)" ]; }
+          if has '*.sln' '*.slnx'; then echo "dotnet=true" >> "$GITHUB_OUTPUT"; else echo "dotnet=false" >> "$GITHUB_OUTPUT"; fi
+          if has 'services/matching-network/go.mod'; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; fi
+          if has 'web/package.json'; then echo "web=true" >> "$GITHUB_OUTPUT"; else echo "web=false" >> "$GITHUB_OUTPUT"; fi
+          cat "$GITHUB_OUTPUT"
+
+  compose-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate the Compose file
+        run: docker compose --env-file .env.example config --quiet
+
+  dotnet:
+    needs: detect
+    if: needs.detect.outputs.dotnet == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Build and test every solution
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t slns < <(git ls-files '*.sln' '*.slnx')
+          for s in "${slns[@]}"; do
+            echo "::group::$s"
+            dotnet restore "$s"
+            dotnet build "$s" -c Release --no-restore
+            dotnet test "$s" -c Release --no-build
+            echo "::endgroup::"
+          done
+
+  go:
+    needs: detect
+    if: needs.detect.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/matching-network
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: services/matching-network/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+
+  web:
+    needs: detect
+    if: needs.detect.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint --if-present
+      - run: npm test --if-present
+      - run: npm run build
+
+  # Single required check for branch protection: fails if any job failed or was cancelled.
+  ci-ok:
+    if: always()
+    needs: [detect, compose-config, dotnet, go, web]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check job results
+        run: |
+          results='${{ join(needs.*.result, ' ') }}'
+          echo "results: $results"
+          case "$results" in
+            *failure*|*cancelled*) echo "A required job failed"; exit 1 ;;
+          esac
