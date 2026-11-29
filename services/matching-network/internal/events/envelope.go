@@ -157,7 +157,8 @@ func invalid(format string, args ...any) error {
 
 // Timestamp is a time.Time for event data. Use it instead of time.Time: the .NET serializer escapes
 // "+" as \u002B inside strings ("2026-11-29T10:26:34.56+00:00" arrives as "...\u002B00:00"), and
-// time.Time.UnmarshalJSON does not unescape JSON strings. Timestamp decodes the string first.
+// before Go 1.27 time.Time.UnmarshalJSON parses the raw bytes without unescaping them (Go 1.27
+// handles escapes). Timestamp decodes the JSON string first, so it works on every version.
 type Timestamp struct{ time.Time }
 
 // UnmarshalJSON accepts an RFC 3339 date-time string, with any JSON escapes.

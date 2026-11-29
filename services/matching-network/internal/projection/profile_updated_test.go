@@ -83,7 +83,7 @@ func TestToProfileRejectsBadData(t *testing.T) {
 
 // TestDotNetProducedBodyProjects uses a body captured from the .NET identity-profile outbox (synthetic
 // demo data). System.Text.Json writes "+" as + inside strings, so data.updatedAt arrives as
-// "2026-11-29T10:26:34.564817\u002B00:00". Plain time.Time cannot decode that; events.Timestamp can.
+// "2026-11-29T10:26:34.564817\u002B00:00". Before Go 1.27, time.Time cannot decode that; events.Timestamp can on every version.
 func TestDotNetProducedBodyProjects(t *testing.T) {
 	body, err := os.ReadFile(filepath.Join("testdata", "dotnet-profile-updated.v1.json"))
 	if err != nil {

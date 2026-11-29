@@ -234,13 +234,6 @@ func TestTimestampDecodesEscapedStrings(t *testing.T) {
 			t.Fatalf("%s: got %v", raw, v.At)
 		}
 	}
-	// The reason Timestamp exists: plain time.Time cannot decode the escaped form.
-	var plain struct {
-		At time.Time `json:"at"`
-	}
-	if err := json.Unmarshal([]byte(`{"at":"2026-11-29T10:26:34.5\u002B00:00"}`), &plain); err == nil {
-		t.Fatal("time.Time decoded an escaped '+'; the Timestamp workaround may no longer be needed")
-	}
 	for _, raw := range []string{`{"at":"soon"}`, `{"at":5}`} {
 		if err := json.Unmarshal([]byte(raw), &v); err == nil {
 			t.Fatalf("%s accepted", raw)
