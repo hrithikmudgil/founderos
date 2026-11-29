@@ -4,9 +4,11 @@ Last updated: 2026-11-29
 
 ## Now
 
-**A-01 (shared .NET library) and A-03 (API Gateway) are merged.** A-02 and A-04 to A-08 run in parallel ([plan.md](plan.md)). Shared library usage: [services/_shared/README.md](../services/_shared/README.md); gateway: [services/gateway/README.md](../services/gateway/README.md).
+**A-01 (shared .NET library), A-02 (Identity & Profile) and A-03 (API Gateway) are merged.** A-04 to A-08 run in parallel ([plan.md](plan.md)). Shared library usage: [services/_shared/README.md](../services/_shared/README.md); gateway: [services/gateway/README.md](../services/gateway/README.md).
 
-**A-02 (Identity & Profile) is in review** on branch `feat/a-02-identity-profile`: register, login, refresh with rotation and reuse detection, `GET /me`, `GET`/`PUT /profile` for founders, investors and mentors, a tenant per account, profile completeness, EF Core migration, and `identity.user-registered.v1` / `identity.profile-updated.v1` through the outbox. Details: [services/identity-profile/README.md](../services/identity-profile/README.md).
+**A-02 (Identity & Profile)** (merged): register, login, refresh with rotation and reuse detection, `GET /me`, `GET`/`PUT /profile` for founders, investors and mentors, a tenant per account, profile completeness, EF Core migration, and `identity.user-registered.v1` / `identity.profile-updated.v1` through the outbox. Details: [services/identity-profile/README.md](../services/identity-profile/README.md).
+
+**A-04 (Product & Feedback core) is in review** on branch `feat/a-04-product-core`: tenant-scoped product CRUD under `/api/products` (founders create; other tenants get 404), `Idempotency-Key` on `POST /api/products`, the dropdown lists under `/api/lookups`, EF Core migration, and `product.created.v1` through the outbox. Details: [services/product-feedback/README.md](../services/product-feedback/README.md).
 
 Notes for the next sessions:
 
@@ -18,6 +20,10 @@ Notes for the next sessions:
 - Refresh tokens rotate on each refresh, and reusing an old one logs the user out everywhere. The web client (A-08) must share one in-flight refresh.
 - Producers call `modelBuilder.AddOutbox()`, consumers `modelBuilder.AddInbox()`, then create their own migration; the tables live in each service's database.
 - Experiment toggles are read with `configuration.GetMode(...)`, which also puts the active mode on `/metrics` (`founderos_mode`).
+- **Lookups (A-04)** are fixed code lists, all lower-case slugs: `GET /api/lookups` returns `{ categories, targetMarkets, businessGoals, perspectives }`, each `[{ code, label, description? }]`; `GET /api/lookups/{categories|target-markets|business-goals|perspectives}` returns one list. Products store and events carry the `code`. The web app (A-08) should load `/api/lookups` once and show `label`. Perspective codes for B-01: `design`, `technical`, `price`, `sustainability`, `investor`.
+- `product.created.v1` schema and example are committed (`productId`, `ownerId`, `name`, `tagline?`, `category`, `targetMarket`, `goals[]`, `createdAt`). Consumers (A-06, A-07) should accept unknown codes, since new codes may be added within v1.
+- `POST /api/products` honours `Idempotency-Key` (replay is 201 with `Idempotent-Replayed: true`, different body 422). The table `idempotency_keys` (tenant, scope, key) can be reused for other create endpoints (B-01, C-03).
+- Product tests run on SQLite, which cannot sort `DateTimeOffset`; `ProductDb` stores UTC ticks there only (PostgreSQL keeps `timestamptz`).
 - Broker integration tests run only when `FOUNDEROS_TEST_RABBITMQ_URL` is set, so CI runs the unit tests only.
 
 ## Dates
@@ -53,7 +59,8 @@ Answered: cloud sessions can reach NuGet, the Go module proxy, Docker Hub and Ub
 - [x] Product brief and reference copy of the synopsis, so that every session starts with the full story
 - [x] A-01 shared .NET library
 - [x] A-03 API Gateway
-- [ ] A-02 Identity & Profile (pull request open; tick when merged)
+- [x] A-02 Identity & Profile
+- [ ] A-04 Product & Feedback core (pull request open; tick when merged)
 
 ## Decisions
 

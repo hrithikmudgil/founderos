@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ProductFeedback.Api/ProductFeedback.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ProductFeedback.Tests/ProductFeedback.Tests.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="../_shared/src/Founderos.Common/Founderos.Common.csproj" />
+  </Folder>
+</Solution>
