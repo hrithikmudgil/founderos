@@ -6,6 +6,7 @@
 - Naming: `<producer>.<event-name>.v<major>`. A breaking change creates a new major version; the old one is supported until all consumers move.
 - Every event gets a JSON Schema for `data` in [schemas/](schemas/) (`<type>.schema.json`) and an example in [examples/](examples/) (`<type>.json`). Done so far: the two `identity.*` events (A-02) and `product.created.v1` (A-04). notification (A-05) consumes `identity.user-registered.v1` as committed. The rest follow with their backlog items; B-08 adds CI validation of every example.
 - Nulls inside `data` are omitted on the wire, so an absent optional field means null.
+- Read string values with a real JSON decoder. The .NET producers escape some characters inside strings, for example `+` as `\u002B` (`"updatedAt":"2026-11-29T10:26:34.56\u002B00:00"`). Go consumers use `events.Timestamp` for date-times in `data` (services/matching-network/README.md).
 
 ## Catalogue
 

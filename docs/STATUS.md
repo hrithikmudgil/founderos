@@ -14,6 +14,8 @@ Last updated: 2026-11-29
 
 **A-08 (Web shell) is in review** on branch `feat/a-08-web-shell`: Vue 3 + Vite + TypeScript + Pinia + Vue Router + Tailwind 4. Landing, register, login, profile (founder and investor sections, completeness), add product with lookup dropdowns, my products, notifications with an unread badge. API client with in-memory tokens, one shared in-flight refresh, problem+json field errors and `Idempotency-Key` on product create. 25 vitest tests. Details: [web/README.md](../web/README.md).
 
+**A-06 (Matching & Network skeleton, Go) is in review** on branch `feat/a-06-matching-skeleton`: Go 1.24 service on port 8085 with chi, pgx and amqp091-go. Consumes `identity.profile-updated.v1` into a cross-tenant `profiles` projection (newest `updatedAt` wins), de-duplicating by event id in `processed_events` (same table, queue topology and requeue-once/dead-letter rules as the .NET consumer). `GET /api/matching/investors` ranks investors for the calling founder with a simple fixed score (sector 0.5, stage 0.3, geography 0.2) and per-factor explanation. JWT, correlation id, problem+json, `/healthz` `/readyz` `/metrics`, embedded SQL migrations. Unit tests plus integration tests against PostgreSQL and RabbitMQ (CI runs both as service containers). Verified end to end through the gateway with identity-profile. Details: [services/matching-network/README.md](../services/matching-network/README.md).
+
 Notes for the next sessions:
 
 - **Notification (A-05)** returns the shape the web app already expects (a bare list of `{ id, type, title, body, createdAt, readAt }`, newest first), so no web change was needed. Without `SMTP_HOST` e-mail is off and only in-app notifications are created; `.env.example` now sets `SMTP_HOST=localhost`, `SMTP_PORT=1025`. B-04 adds handlers for the `network.connection-*` events through the same `Notifier` (in-app plus queued e-mail). Metrics: `founderos_notifications_created_total{type}`, `founderos_emails_total{result}`.
@@ -30,6 +32,9 @@ Notes for the next sessions:
 - `product.created.v1` schema and example are committed (`productId`, `ownerId`, `name`, `tagline?`, `category`, `targetMarket`, `goals[]`, `createdAt`). Consumers (A-06, A-07) should accept unknown codes, since new codes may be added within v1.
 - `POST /api/products` honours `Idempotency-Key` (replay is 201 with `Idempotent-Replayed: true`, different body 422). The table `idempotency_keys` (tenant, scope, key) can be reused for other create endpoints (B-01, C-03).
 - Product tests run on SQLite, which cannot sort `DateTimeOffset`; `ProductDb` stores UTC ticks there only (PostgreSQL keeps `timestamptz`).
+- **.NET escapes `+` as `\u002B` inside JSON strings** (seen in `identity.profile-updated.v1` `data.updatedAt`: `"...34.56\u002B00:00"`). Valid JSON, but any consumer that parses date-times from raw bytes breaks. Go code must use `events.Timestamp` for date-times in event data (A-06 found this end to end; the committed example does not show the escape).
+- matching-network reads `DB_CONNECTION` in the same Npgsql form as the .NET services, plus a new optional `HTTP_PORT` (default 8085). A-09 can configure it like the others. `/api/matching/investors` answers 409 until the caller's founder profile has been projected, so seed scripts (A-10) should save profiles first and allow a second for the event.
+- Go integration tests run when `FOUNDEROS_TEST_DATABASE_URL` and `FOUNDEROS_TEST_RABBITMQ_URL` are set; the CI `go` job sets both.
 - Broker integration tests run only when `FOUNDEROS_TEST_RABBITMQ_URL` is set, so CI runs the unit tests only.
 
 ## Dates
@@ -69,6 +74,7 @@ Answered: cloud sessions can reach NuGet, the Go module proxy, Docker Hub and Ub
 - [x] A-04 Product & Feedback core
 - [ ] A-08 Web shell (pull request open; tick when merged)
 - [ ] A-05 Notification (pull request open; tick when merged)
+- [ ] A-06 Matching & Network skeleton (pull request open; tick when merged)
 
 ## Decisions
 
