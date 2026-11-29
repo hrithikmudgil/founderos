@@ -1,0 +1,100 @@
+{
+  "version": "seed-v1",
+  "comment": "Demo data for A-10. Synthetic people and companies only (never real user data). Every account uses the password below; it is a dev-only demo value.",
+  "password": "Demo-Passw0rd!",
+  "users": [
+    {
+      "email": "neha.kapoor@demo.founderos.test",
+      "displayName": "Neha Kapoor",
+      "role": "Investor",
+      "profile": {
+        "city": "Gurugram",
+        "bio": "Partner at Haryana Seed Fund (demo). Backs farm and food start-ups from the first pilot to the seed round.",
+        "investor": { "sectors": ["AgriTech", "FoodTech"], "stages": ["mvp", "pre-seed", "seed"], "ticketMin": 1000000, "ticketMax": 5000000, "geographies": ["Rohtak", "Gurugram", "Delhi"] }
+      }
+    },
+    {
+      "email": "vikram.rao@demo.founderos.test",
+      "displayName": "Vikram Rao",
+      "role": "Investor",
+      "profile": {
+        "city": "Bengaluru",
+        "bio": "Angel investor (demo) and former payments engineer. Writes cheques into B2B FinTech and SaaS.",
+        "investor": { "sectors": ["FinTech", "SaaS"], "stages": ["seed", "series-a"], "ticketMin": 2500000, "ticketMax": 20000000, "geographies": ["Bengaluru", "Gurugram", "Mumbai"] }
+      }
+    },
+    {
+      "email": "meera.iyer@demo.founderos.test",
+      "displayName": "Meera Iyer",
+      "role": "Investor",
+      "profile": {
+        "city": "Chennai",
+        "bio": "Impact investor (demo). Early cheques for education, climate and agriculture.",
+        "investor": { "sectors": ["EdTech", "CleanTech", "AgriTech"], "stages": ["idea", "pre-seed"], "ticketMin": 500000, "ticketMax": 2500000, "geographies": ["Bengaluru", "Delhi", "Chennai"] }
+      }
+    },
+    {
+      "email": "arjun.malhotra@demo.founderos.test",
+      "displayName": "Arjun Malhotra",
+      "role": "Investor",
+      "profile": {
+        "city": "Mumbai",
+        "bio": "Principal at a growth fund (demo). Series A and B in FinTech, EdTech and HealthTech.",
+        "investor": { "sectors": ["FinTech", "EdTech", "HealthTech"], "stages": ["series-a", "series-b"], "ticketMin": 20000000, "ticketMax": 100000000, "geographies": ["Mumbai", "Delhi"] }
+      }
+    },
+    {
+      "email": "asha.verma@demo.founderos.test",
+      "displayName": "Asha Verma",
+      "role": "Founder",
+      "profile": {
+        "city": "Rohtak",
+        "bio": "Soil moisture sensors with an SMS dashboard for small farms in Haryana.",
+        "founder": { "startupName": "AgriSense", "sector": "AgriTech", "stage": "mvp", "teamSize": 4, "offers": ["IoT hardware", "Field sales in Haryana"], "asks": ["Seed funding", "Backend development"] }
+      },
+      "products": [
+        { "key": "agrisense-soil-kit", "name": "AgriSense Soil Kit", "tagline": "Soil sensors for small farms", "description": "Low-cost soil moisture and temperature sensors that send readings to the farmer by SMS, with a web dashboard for agronomists.", "category": "agritech", "targetMarket": "rural", "goals": ["first-customers", "raise-funding"] },
+        { "key": "agrisense-advisory", "name": "AgriSense Advisory", "tagline": "Irrigation advice by SMS", "description": "A paid SMS service that turns sensor readings and weather data into a daily irrigation plan in Hindi.", "category": "agritech", "targetMarket": "b2b2c", "goals": ["validate-idea", "grow-revenue"] }
+      ]
+    },
+    {
+      "email": "rohan.mehta@demo.founderos.test",
+      "displayName": "Rohan Mehta",
+      "role": "Founder",
+      "profile": {
+        "city": "Gurugram",
+        "bio": "GST-ready bookkeeping and payment reminders for kirana stores and small traders.",
+        "founder": { "startupName": "LedgerLite", "sector": "FinTech", "stage": "seed", "teamSize": 9, "offers": ["Backend development", "Payments compliance"], "asks": ["Distribution partners", "Series A funding"] }
+      },
+      "products": [
+        { "key": "ledgerlite", "name": "LedgerLite", "tagline": "Bookkeeping for kirana stores", "description": "A mobile app that records sales by voice, files GST returns and sends UPI payment reminders to customers.", "category": "fintech", "targetMarket": "b2b-smb", "goals": ["grow-revenue", "raise-funding"] }
+      ]
+    },
+    {
+      "email": "priya.nair@demo.founderos.test",
+      "displayName": "Priya Nair",
+      "role": "Founder",
+      "profile": {
+        "city": "Bengaluru",
+        "bio": "Career guidance in regional languages for students in tier-2 and tier-3 towns.",
+        "founder": { "startupName": "VidyaPath", "sector": "EdTech", "stage": "pre-seed", "teamSize": 3, "offers": ["Content creation", "UX design"], "asks": ["Backend development", "Technical co-founder"] }
+      },
+      "products": [
+        { "key": "vidyapath", "name": "VidyaPath", "tagline": "Career guidance in your language", "description": "Short video lessons and a quiz-based career test in Kannada, Tamil and Hindi, with counsellor sessions on demand.", "category": "edtech", "targetMarket": "b2c", "goals": ["validate-idea", "find-cofounder"] }
+      ]
+    },
+    {
+      "email": "karan.singh@demo.founderos.test",
+      "displayName": "Karan Singh",
+      "role": "Founder",
+      "profile": {
+        "city": "Delhi",
+        "bio": "Electric cargo bikes for last-mile grocery delivery in Delhi.",
+        "founder": { "startupName": "GreenCart", "sector": "CleanTech", "stage": "idea", "teamSize": 2, "offers": ["Logistics operations"], "asks": ["IoT hardware", "Pre-seed funding"] }
+      },
+      "products": [
+        { "key": "greencart", "name": "GreenCart EV Delivery", "tagline": "Zero-emission last-mile delivery", "description": "A fleet of electric cargo bikes with battery swapping, rented to grocery stores per delivery.", "category": "logistics", "targetMarket": "b2b-smb", "goals": ["validate-idea", "find-partners"] }
+      ]
+    }
+  ]
+}
