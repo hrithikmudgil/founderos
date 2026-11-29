@@ -4,15 +4,18 @@ Last updated: 2026-11-29
 
 ## Now
 
-**A-01 (shared .NET library) is merged.** A-02 to A-08 run in parallel ([plan.md](plan.md)).
+**A-01 (shared .NET library) and A-03 (API Gateway) are merged.** A-02 and A-04 to A-08 run in parallel ([plan.md](plan.md)). Shared library usage: [services/_shared/README.md](../services/_shared/README.md); gateway: [services/gateway/README.md](../services/gateway/README.md).
 
-**A-03 (API Gateway, YARP) is in review** on branch `feat/a-03-gateway`: `services/gateway` with the route table from `CLAUDE.md`, JWT validation that fails closed (also on the anonymous auth routes), per-route rate limits (`auth` per IP, `api` per user) with 429 problem+json and a rejection counter, CORS for the web app, correlation id forwarding, problem+json for 401/404/429/502. 47 tests (real YARP forwarding to an echo server). Usage: [services/gateway/README.md](../services/gateway/README.md).
+**A-02 (Identity & Profile) is in review** on branch `feat/a-02-identity-profile`: register, login, refresh with rotation and reuse detection, `GET /me`, `GET`/`PUT /profile` for founders, investors and mentors, a tenant per account, profile completeness, EF Core migration, and `identity.user-registered.v1` / `identity.profile-updated.v1` through the outbox. Details: [services/identity-profile/README.md](../services/identity-profile/README.md).
 
 Notes for the next sessions:
 
 - **The gateway forwards paths unchanged.** Services map the full public path, for example `POST /api/identity/login`, `GET /api/notifications` (A-02, A-04 to A-07).
 - Only `/api/identity/register`, `/login`, `/refresh` are anonymous. Everything else needs a token, including `/api/lookups/**`.
 - New gateway variables: `IDENTITY_URL`, `PRODUCT_URL`, `AI_URL`, `NOTIFICATION_URL`, `MATCHING_URL` (required), `CORS_ORIGINS`, `RATE_LIMIT_AUTH_PER_MINUTE`, `RATE_LIMIT_API_PER_MINUTE` (optional). Load tests (D-01) must raise `RATE_LIMIT_API_PER_MINUTE` or spread requests over many users.
+- The data schemas of both `identity.*` events are now committed in `contracts/events/schemas/`, with an example of each. matching-network (A-06) should project `identity.profile-updated.v1` from that schema. The event carries the full public profile every time (no e-mail), and nulls are omitted.
+- Stages are a fixed list: `idea`, `mvp`, `pre-seed`, `seed`, `series-a`, `series-b`, `growth`. Other text values (sector, city, offers, asks) are free text; compare them case-insensitively.
+- Refresh tokens rotate on each refresh, and reusing an old one logs the user out everywhere. The web client (A-08) must share one in-flight refresh.
 - Producers call `modelBuilder.AddOutbox()`, consumers `modelBuilder.AddInbox()`, then create their own migration; the tables live in each service's database.
 - Experiment toggles are read with `configuration.GetMode(...)`, which also puts the active mode on `/metrics` (`founderos_mode`).
 - Broker integration tests run only when `FOUNDEROS_TEST_RABBITMQ_URL` is set, so CI runs the unit tests only.
@@ -49,7 +52,8 @@ Answered: cloud sessions can reach NuGet, the Go module proxy, Docker Hub and Ub
 - [x] Cloud environment setup script tested on Ubuntu 24.04 (.NET SDK 10.0.115 installs in about 16 s and compiles C#)
 - [x] Product brief and reference copy of the synopsis, so that every session starts with the full story
 - [x] A-01 shared .NET library
-- [ ] A-03 API Gateway (pull request open; tick when merged)
+- [x] A-03 API Gateway
+- [ ] A-02 Identity & Profile (pull request open; tick when merged)
 
 ## Decisions
 

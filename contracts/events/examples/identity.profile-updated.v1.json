@@ -1,0 +1,26 @@
+{
+  "id": "7a1c2e3d-4b5f-4a6e-8c7d-9e0f1a2b3c4d",
+  "type": "identity.profile-updated.v1",
+  "occurredAt": "2026-11-29T09:15:00Z",
+  "producer": "identity-profile",
+  "correlationId": "c0ffee00-1111-4222-8333-444455556677",
+  "tenantId": "5d8e4f2a-1b3c-4d5e-9f60-718293a4b5c6",
+  "data": {
+    "userId": "9b2f6c1d-3e4a-4b5c-8d6e-7f8091a2b3c4",
+    "role": "Founder",
+    "displayName": "Asha Verma",
+    "city": "Rohtak",
+    "bio": "Building affordable soil sensors for small farms.",
+    "startupName": "AgriSense",
+    "sector": "AgriTech",
+    "stage": "mvp",
+    "teamSize": 4,
+    "offers": ["IoT hardware", "Rural distribution"],
+    "asks": ["Backend development", "GST compliance"],
+    "sectors": [],
+    "stages": [],
+    "geographies": [],
+    "completeness": 100,
+    "updatedAt": "2026-11-29T09:15:00+00:00"
+  }
+}
