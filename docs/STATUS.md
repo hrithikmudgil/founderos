@@ -10,11 +10,13 @@ Last updated: 2026-11-29
 
 **A-04 (Product & Feedback core)** (merged): tenant-scoped product CRUD under `/api/products` (founders create; other tenants get 404), `Idempotency-Key` on `POST /api/products`, the dropdown lists under `/api/lookups`, EF Core migration, and `product.created.v1` through the outbox. Details: [services/product-feedback/README.md](../services/product-feedback/README.md).
 
+**A-05 (Notification) is in review** on branch `feat/a-05-notification`: consumes `identity.user-registered.v1` (queue `notification`, idempotent by event id plus a unique `(source_event_id, user_id)` index) and creates a welcome notification with a next step for the role, plus a welcome e-mail through an e-mail outbox table (`email_messages`) that a background sender delivers over SMTP with retries and back-off (Mailpit in dev). `GET /api/notifications[?unread=true&limit=]` and `PATCH /api/notifications/{id}/read` (204, 404 for others' ids), filtered by tenant and user. EF Core migration, 39 tests, and a manual end-to-end run (register through the gateway, notification listed, e-mail in Mailpit, e-mail retried while Mailpit was stopped). Details: [services/notification/README.md](../services/notification/README.md).
+
 **A-08 (Web shell) is in review** on branch `feat/a-08-web-shell`: Vue 3 + Vite + TypeScript + Pinia + Vue Router + Tailwind 4. Landing, register, login, profile (founder and investor sections, completeness), add product with lookup dropdowns, my products, notifications with an unread badge. API client with in-memory tokens, one shared in-flight refresh, problem+json field errors and `Idempotency-Key` on product create. 25 vitest tests. Details: [web/README.md](../web/README.md).
 
 Notes for the next sessions:
 
-- **A-05: the web app's expected notification shape** is in [web/README.md](../web/README.md#contracts): `GET /api/notifications` returns a list (or `{ items }`) of `{ id, type, title, body, createdAt, readAt }`, and `PATCH /api/notifications/{id}/read` returns 204. The client tolerates close variants; if you pick something else, adjust `web/src/api/index.ts` and `web/src/api/normalise.ts` in the same PR. The web app uses the A-04 product and lookup API as documented.
+- **Notification (A-05)** returns the shape the web app already expects (a bare list of `{ id, type, title, body, createdAt, readAt }`, newest first), so no web change was needed. Without `SMTP_HOST` e-mail is off and only in-app notifications are created; `.env.example` now sets `SMTP_HOST=localhost`, `SMTP_PORT=1025`. B-04 adds handlers for the `network.connection-*` events through the same `Notifier` (in-app plus queued e-mail). Metrics: `founderos_notifications_created_total{type}`, `founderos_emails_total{result}`.
 - The web app keeps tokens in memory only, so a page reload logs the user out (by design, web/README.md).
 - **The gateway forwards paths unchanged.** Services map the full public path, for example `POST /api/identity/login`, `GET /api/notifications` (A-02, A-04 to A-07).
 - Only `/api/identity/register`, `/login`, `/refresh` are anonymous. Everything else needs a token, including `/api/lookups/**`.
@@ -66,6 +68,7 @@ Answered: cloud sessions can reach NuGet, the Go module proxy, Docker Hub and Ub
 - [x] A-02 Identity & Profile
 - [x] A-04 Product & Feedback core
 - [ ] A-08 Web shell (pull request open; tick when merged)
+- [ ] A-05 Notification (pull request open; tick when merged)
 
 ## Decisions
 

@@ -55,7 +55,7 @@ Every non-2xx response becomes an `ApiError` carrying the problem+json body. For
 
 identity-profile (A-02) and product-feedback (A-04) are used exactly as documented in their READMEs (`services/identity-profile/README.md`, `services/product-feedback/README.md`): `GET /api/lookups` gives `{ categories, targetMarkets, businessGoals, perspectives }` of `{ code, label }`, `POST /api/products` takes `{ name, description, category, targetMarket, goals[] }` (codes, at most 5 goals) with one `Idempotency-Key` per form, and `GET /api/products` returns `{ items, total, limit, offset }`. The optional `tagline` and `websiteUrl` are not in the form yet.
 
-notification (A-05) was not merged when A-08 was written. The web app expects the shapes below; the normaliser also accepts close variants (`{ items: [...] }`, `isRead`/`readAt`, `message` for `body`). If A-05 chooses something else, change `src/api/index.ts` and `src/api/normalise.ts` only.
+notification (A-05) returns exactly the shapes below (a bare list, newest first; see `services/notification/README.md`). The normaliser also accepts close variants (`{ items: [...] }`, `isRead`/`readAt`, `message` for `body`). If notification changes its shape, change `src/api/index.ts` and `src/api/normalise.ts` only.
 
 | Call | Expected |
 |---|---|
