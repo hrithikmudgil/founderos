@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://founderos.local/contracts/events/schemas/product.created.v1.schema.json",
+  "title": "product.created.v1 data",
+  "description": "A founder added a product. Producer: product-feedback. The envelope tenantId is the founder's tenant. Codes come from GET /api/lookups; new codes may be added (consumers should accept unknown codes), existing codes are never renamed within v1.",
+  "type": "object",
+  "required": [
+    "productId",
+    "ownerId",
+    "name",
+    "category",
+    "targetMarket",
+    "goals",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "productId": {
+      "type": "string",
+      "description": "Product id (UUID)"
+    },
+    "ownerId": {
+      "type": "string",
+      "description": "User id (UUID) of the founder who created it"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "tagline": {
+      "type": "string",
+      "maxLength": 160,
+      "description": "Optional one-line pitch; omitted when empty"
+    },
+    "category": {
+      "type": "string",
+      "description": "Code from /api/lookups/categories",
+      "examples": [
+        "agritech",
+        "cleantech",
+        "consumer-goods",
+        "ecommerce",
+        "edtech",
+        "fintech",
+        "foodtech",
+        "hardware-iot",
+        "healthtech",
+        "logistics",
+        "marketplace",
+        "media",
+        "saas",
+        "social-impact",
+        "other"
+      ]
+    },
+    "targetMarket": {
+      "type": "string",
+      "description": "Code from /api/lookups/target-markets",
+      "examples": [
+        "b2c",
+        "d2c",
+        "b2b-smb",
+        "b2b-enterprise",
+        "b2b2c",
+        "b2g",
+        "rural",
+        "global"
+      ]
+    },
+    "goals": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Codes from /api/lookups/business-goals",
+      "examples": [
+        [
+          "validate-idea",
+          "first-customers",
+          "improve-product",
+          "grow-revenue",
+          "raise-funding",
+          "find-cofounder",
+          "find-partners",
+          "expand-markets",
+          "reduce-costs"
+        ]
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
