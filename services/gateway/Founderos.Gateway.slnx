@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/shared/">
+    <Project Path="../_shared/src/Founderos.Common/Founderos.Common.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Founderos.Gateway/Founderos.Gateway.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Founderos.Gateway.Tests/Founderos.Gateway.Tests.csproj" />
+  </Folder>
+</Solution>
