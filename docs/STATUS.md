@@ -16,6 +16,8 @@ Last updated: 2026-11-29
 
 **A-06 (Matching & Network skeleton, Go) is in review** on branch `feat/a-06-matching-skeleton`: Go 1.24 service on port 8085 with chi, pgx and amqp091-go. Consumes `identity.profile-updated.v1` into a cross-tenant `profiles` projection (newest `updatedAt` wins), de-duplicating by event id in `processed_events` (same table, queue topology and requeue-once/dead-letter rules as the .NET consumer). `GET /api/matching/investors` ranks investors for the calling founder with a simple fixed score (sector 0.5, stage 0.3, geography 0.2) and per-factor explanation. JWT, correlation id, problem+json, `/healthz` `/readyz` `/metrics`, embedded SQL migrations. Unit tests plus integration tests against PostgreSQL and RabbitMQ (CI runs both as service containers). Verified end to end through the gateway with identity-profile. Details: [services/matching-network/README.md](../services/matching-network/README.md).
 
+**A-07 (AI Advisor skeleton) is in review** on branch `feat/a-07-ai-advisor-skeleton`: `IAnalysisProvider` with `RulesProvider` (deterministic templates) and `MockProvider` (`AI_MOCK_LATENCY_MS`, `AI_MOCK_ERROR_RATE`), a provider chain with plain fallback (`AI_PROVIDER_CHAIN`; `gemini` is accepted but skipped until B-05), `POST /api/ai/analyses` (202 and a job id, founders only, `Idempotency-Key`) and `GET /api/ai/analyses/{id}` (tenant-scoped), jobs in PostgreSQL run by a background worker (conditional claim, lease recovery), and a Redis result cache keyed by the SHA-256 of the normalised input. `AI_PIPELINE_MODE` `sync|async|async-cache|full` switches inline processing and the cache; mode and chain are on `/metrics`. EF Core migration, 42 tests, and a manual end-to-end run through the gateway with identity-profile, PostgreSQL and Redis. Details: [services/ai-advisor/README.md](../services/ai-advisor/README.md).
+
 Notes for the next sessions:
 
 - **Notification (A-05)** returns the shape the web app already expects (a bare list of `{ id, type, title, body, createdAt, readAt }`, newest first), so no web change was needed. Without `SMTP_HOST` e-mail is off and only in-app notifications are created; `.env.example` now sets `SMTP_HOST=localhost`, `SMTP_PORT=1025`. B-04 adds handlers for the `network.connection-*` events through the same `Notifier` (in-app plus queued e-mail). Metrics: `founderos_notifications_created_total{type}`, `founderos_emails_total{result}`.
@@ -35,6 +37,7 @@ Notes for the next sessions:
 - **.NET escapes `+` as `\u002B` inside JSON strings** (seen in `identity.profile-updated.v1` `data.updatedAt`: `"...34.56\u002B00:00"`). Valid JSON, but any consumer that parses date-times from raw bytes breaks. Go code must use `events.Timestamp` for date-times in event data (A-06 found this end to end; the committed example does not show the escape).
 - matching-network reads `DB_CONNECTION` in the same Npgsql form as the .NET services, plus a new optional `HTTP_PORT` (default 8085). A-09 can configure it like the others. `/api/matching/investors` answers 409 until the caller's founder profile has been projected, so seed scripts (A-10) should save profiles first and allow a second for the event.
 - Go integration tests run when `FOUNDEROS_TEST_DATABASE_URL` and `FOUNDEROS_TEST_RABBITMQ_URL` are set; the CI `go` job sets both.
+- **AI Advisor (A-07)**: the request body of `POST /api/ai/analyses` carries the product fields (name, tagline, description, category, targetMarket, goals, perspectives, optional productId), because ai-advisor does not read product_db; the web app (B-07) sends what it already has and polls `GET /api/ai/analyses/{id}` until `completed` or `failed`. `sync` mode answers **200** with the finished job instead of 202. `REDIS_URL` is required in `async-cache` and `full` (`.env.example` now sets `REDIS_URL=redis://localhost:6379`; A-09 sets `redis://redis:6379`). The cache key includes the provider chain (`ai:analysis:v1:{providers}:{sha256}`), and the cache is looked up once per job at creation, so `founderos_ai_cache_total` gives one hit or miss per job. A Redis outage counts as a miss and makes `/readyz` 503 but never fails a job. B-05 adds Gemini, the limiter, breaker, growth plans and `ai.analysis-completed.v1` (outbox plus a migration; RabbitMQ is not used yet). Open question for B-05: whether results from the `rules` fallback should be cached when `gemini` is first in the chain.
 - Broker integration tests run only when `FOUNDEROS_TEST_RABBITMQ_URL` is set, so CI runs the unit tests only.
 
 ## Dates
@@ -75,6 +78,7 @@ Answered: cloud sessions can reach NuGet, the Go module proxy, Docker Hub and Ub
 - [ ] A-08 Web shell (pull request open; tick when merged)
 - [ ] A-05 Notification (pull request open; tick when merged)
 - [ ] A-06 Matching & Network skeleton (pull request open; tick when merged)
+- [ ] A-07 AI Advisor skeleton (pull request open; tick when merged)
 
 ## Decisions
 

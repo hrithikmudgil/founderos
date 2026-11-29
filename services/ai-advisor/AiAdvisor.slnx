@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AiAdvisor.Api/AiAdvisor.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiAdvisor.Tests/AiAdvisor.Tests.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="../_shared/src/Founderos.Common/Founderos.Common.csproj" />
+  </Folder>
+</Solution>
